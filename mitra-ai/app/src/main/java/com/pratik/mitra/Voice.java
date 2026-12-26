@@ -1,6 +1,9 @@
 package com.pratik.mitra;
 
+import android.content.Context;
 import android.content.Intent;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.os.Bundle;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
@@ -43,8 +46,17 @@ class Voice implements RecognitionListener {
                 .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, host.getPackageName())
                 .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         if (!lang.isEmpty()) i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
+        // Without internet, phones can still use languages downloaded in their voice typing settings.
+        if (offline()) i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
         listening = true;
         recognizer.startListening(i);
+    }
+
+    @SuppressWarnings("deprecation") // the newer way needs Android 6
+    private boolean offline() {
+        ConnectivityManager m = (ConnectivityManager) host.getSystemService(Context.CONNECTIVITY_SERVICE);
+        NetworkInfo n = m == null ? null : m.getActiveNetworkInfo();
+        return n == null || !n.isConnected();
     }
 
     void speak(String text, String lang) {
@@ -150,7 +162,7 @@ class Voice implements RecognitionListener {
         if (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
             host.voiceEvent("none", "");
         } else if (error == SpeechRecognizer.ERROR_NETWORK || error == SpeechRecognizer.ERROR_NETWORK_TIMEOUT) {
-            host.voiceEvent("error", "Voice typing needs internet on this phone.");
+            host.voiceEvent("error", "Voice typing needs internet, unless you download your language in the Google app: Settings, Voice, Offline speech recognition. You can also type the command.");
         } else {
             host.voiceEvent("error", "Voice typing stopped working (code " + error + "). Try again.");
         }

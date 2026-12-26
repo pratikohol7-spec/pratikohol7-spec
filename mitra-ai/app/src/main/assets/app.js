@@ -269,12 +269,13 @@
     tool('play_music', 'Play a song, artist or album in the music app.', { query: str('What to play') }, ['query']),
     tool('torch', 'Turn the torch (flashlight) on or off.', { on: { type: 'BOOLEAN' } }, ['on']),
     tool('set_volume', 'Set the media volume.', { percent: num('0-100') }, ['percent']),
+    tool('media', 'Control what is playing now.', { key: str('What to do', ['play', 'pause', 'next']) }, ['key']),
     tool('battery', 'Get the battery level.'),
     tool('open_settings', 'Open a phone settings page. Use this for settings you cannot change yourself.', { page: str('Page', ['wifi', 'bluetooth', 'mobile_data', 'display', 'sound', 'battery', 'location', 'main']) }, ['page']),
     tool('read_notifications', 'Read the notifications now on the phone, to summarise them.')
   ];
   // These change nothing important and share nothing private, so they don't need a yes.
-  var NO_ASK = { torch: 1, set_volume: 1, battery: 1, list_reminders: 1 };
+  var NO_ASK = { torch: 1, media: 1, set_volume: 1, battery: 1, list_reminders: 1 };
 
   function two(n) { return (n < 10 ? '0' : '') + n; }
   function nice(t) {
@@ -305,7 +306,8 @@
       case 'directions': return 'Open directions to ' + a.place;
       case 'play_music': return 'Play ' + a.query;
       case 'torch': return 'Turn the torch ' + (a.on ? 'on' : 'off');
-      case 'set_volume': return 'Set the volume to ' + a.percent + '%';
+      case 'set_volume': return a.step ? 'Turn the volume ' + (a.step > 0 ? 'up' : 'down') : 'Set the volume to ' + a.percent + '%';
+      case 'media': return { play: 'Play', pause: 'Pause', next: 'Play the next one' }[a.key] || 'Control the music';
       case 'battery': return 'Check the battery';
       case 'open_settings': return 'Open ' + String(a.page || 'main').replace('_', ' ') + ' settings';
       case 'read_notifications': return 'Read your notifications and send them to Google Gemini';
@@ -331,18 +333,19 @@
     N.action(id, name, JSON.stringify(args));
   }
 
-  // With no internet, still handle a few plain English commands on the phone itself.
-  function offlineCommand(text) {
-    var t = text.toLowerCase().trim(), m;
-    if (/(torch|flashlight)/.test(t) && (m = /\b(on|off)\b/.exec(t))) return ['torch', { on: m[1] === 'on' }];
-    if ((m = /\b(?:alarm|wake me)\b.*?\b(\d{1,2})(?:[:.](\d\d))?\s*(a\.?m|p\.?m)?/.exec(t))) {
-      var h = +m[1], min = +(m[2] || 0);
-      if (m[3] && h >= 1 && h <= 12) h = h % 12 + (m[3].charAt(0) === 'p' ? 12 : 0);
-      if (h < 24 && min < 60) return ['set_alarm', { hour: h, minute: min }];
-    }
-    if (/\btimer\b/.test(t) && (m = /(\d+)\s*(sec|min|hour)/.exec(t))) return ['set_timer', { seconds: m[1] * { sec: 1, min: 60, hour: 3600 }[m[2]] }];
-    if ((m = /^open\s+(.{2,40})$/.exec(t))) return ['open_app', { name: m[1] }];
-    return null;
+  // Simple commands are understood on the phone itself, see commands.js.
+  function localCommand(text, online) {
+    var c = window.MitraCommands.parse(text, data.lang || navigator.language);
+    if (!c || (online && !c.sure)) return null;
+    var key = { call: 'to', send_message: 'to', open_app: 'name' }[c.name], said = key && c.args[key];
+    if (!key || /^[\d+]+$/.test(said)) return c;
+    var names = JSON.parse(N.find(c.name === 'open_app' ? 'app' : 'contact', said));
+    if (names.length > 1) return { answer: names.join(', ') + '?', lang: c.lang };
+    // "Call me a taxi" is not about a contact, so let the AI answer if nobody has that name.
+    if (!names.length) return online ? null : c;
+    c.args[key] = names[0];
+    c.ask = c.ask.replace(said, function () { return names[0]; });
+    return c;
   }
 
   // ---------- Voice ----------
@@ -363,8 +366,8 @@
     N.stopVoice();
   }
   function voiceFor(text) {
-    if (!/[\u0900-\u097F]/.test(text)) return 'en-IN';
-    if (data.lang === 'mr-IN' || data.lang === 'hi-IN') return data.lang;
+    if (!/[\u0900-\u097F]/.test(text)) return window.MitraCommands.languageOf(text, data.lang);
+    if (/^(mr|hi|ne)-/.test(data.lang)) return data.lang;
     return /(आहे|आणि|नाही|मध्ये|तुम्ही|ळ)/.test(text) ? 'mr-IN' : 'hi-IN';
   }
   function plain(md) {
@@ -372,16 +375,16 @@
       .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/^\s*(#{1,6}|[-*+])\s+/gm, '')
       .replace(/[*`_]/g, '').replace(/\|/g, ', ').trim() || '…';
   }
-  function say(text) {
+  function say(text, lang) {
     voiceState('Speaking…');
-    N.speak(plain(text), voiceFor(text));
+    N.speak(plain(text), lang || voiceFor(text));
   }
   // Whole-word match, so "I know" is not "no".
   function yesNo(text) {
     var t = ' ' + text.toLowerCase().replace(/[.,!?।]/g, ' ').replace(/\s+/g, ' ') + ' ';
     if (/ (no|nope|cancel|stop|don't|dont|not|nahi|nako|नहीं|नही|नाही|नको|मत|रद्द) /.test(t)) return false;
     if (/ (yes|yeah|yep|ok|okay|sure|haan|han|ho|हाँ|हां|हो|होय|ठीक|चालेल) /.test(t)) return true;
-    return null;
+    return window.MitraCommands.yesNo(text);
   }
   window.onVoice = function (type, text) {
     if (type === 'final') {
@@ -424,7 +427,7 @@
   }
 
   function ask() {
-    var mine = chat, models = candidates(), text = '', timer = null, finish = '', actions = [], stopped = false, start = 0, rounds = 0;
+    var mine = chat, models = candidates(), text = '', timer = null, finish = '', actions = [], stopped = false, start = 0, rounds = 0, spoken = null;
     render();
     var live = document.createElement('div'), lines = document.createElement('div'), words = document.createElement('div');
     live.className = 'ai';
@@ -454,7 +457,8 @@
       if (chat === mine) render();
       if (voice.on) {
         if (error === 'Stopped.') endVoice();
-        else say(text || error || (actions[actions.length - 1].ok ? 'Done.' : actions[actions.length - 1].error));
+        else if (text) say(text, spoken);
+        else say(error || (actions[actions.length - 1].ok ? 'Done.' : actions[actions.length - 1].error));
       }
     }
     function confirm(label, cb) {
@@ -476,9 +480,9 @@
       if (text) words.innerHTML = markdown(text);
       live.appendChild(card);
       toEnd();
-      if (voice.on) { voice.reply = choose; say(label + '. Yes or no?'); }
+      if (voice.on) { voice.reply = choose; say(spoken ? label : label + '. Yes or no?', spoken); }
     }
-    function act(name, args, cb) {
+    function act(name, args, cb, question) {
       var label = describe(name, args);
       function finished(result) {
         if (stopped) return;
@@ -489,7 +493,7 @@
       }
       function go() { perform(name, args, finished); }
       if (NO_ASK[name]) go();
-      else confirm(label, function (yes) {
+      else confirm(question || label, function (yes) {
         if (yes) go();
         else finished({ ok: false, error: 'You cancelled this.' });
       });
@@ -519,6 +523,16 @@
       });
     }
 
+    function runLocal(c) {
+      spoken = c.lang;
+      setBusy({ stop: function () { end(actions.length ? null : 'Stopped.'); } });
+      if (c.answer) { text = c.answer; end(); return; }
+      act(c.name, c.args, function (result) {
+        if (result.ok) text = c.name === 'battery' ? c.bat + ': ' + result.percent + '%' : c.done;
+        end();
+      }, c.ask);
+    }
+
     function attempt(i, firstError) {
       var parts = [], calls = [], before = text;
       var body = { systemInstruction: { parts: [{ text: systemText() }] }, contents: contents };
@@ -542,9 +556,9 @@
           try { status = JSON.parse(payload).status; } catch (e2) { /* treat as offline */ }
           var error = firstError || explain(payload), got = text !== before || calls.length;
           var last = mine.messages[mine.messages.length - 1];
-          var offline = status === 0 && !got && !rounds && data.phone && !last.image && offlineCommand(last.text);
+          var offline = status === 0 && !got && !rounds && data.phone && !last.image && localCommand(last.text, false);
           // Busy, out of free messages, or retired: quietly try the next model.
-          if (offline) act(offline[0], offline[1], function () { end(); });
+          if (offline) runLocal(offline);
           else if (!got && (status === 429 || status === 404 || status >= 500) && i + 1 < models.length) attempt(i + 1, error);
           else end(got ? 'The answer was cut off. Check your internet and try again.' : error);
         } else if (calls.length && rounds < 5) {
@@ -558,7 +572,10 @@
       });
       setBusy({ stop: function () { delete handlers[id]; N.cancel(id); end(text || actions.length ? null : 'Stopped.'); } });
     }
-    attempt(0, null);
+    var asked = mine.messages[mine.messages.length - 1];
+    var local = data.phone && !asked.image && localCommand(asked.text, true);
+    if (local) runLocal(local);
+    else attempt(0, null);
   }
 
   function submit() {

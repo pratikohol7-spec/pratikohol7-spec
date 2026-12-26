@@ -24,6 +24,7 @@ import android.provider.MediaStore;
 import android.provider.Settings;
 import android.telephony.PhoneNumberUtils;
 import android.telephony.TelephonyManager;
+import android.view.KeyEvent;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -206,9 +207,20 @@ class PhoneActions {
                 return o;
             case "set_volume": {
                 AudioManager m = (AudioManager) host.getSystemService(Context.AUDIO_SERVICE);
-                int percent = Math.max(0, Math.min(100, a.getInt("percent")));
                 int max = m.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+                int percent = a.has("step") ? m.getStreamVolume(AudioManager.STREAM_MUSIC) * 100 / max + a.getInt("step")
+                        : a.getInt("percent");
+                percent = Math.max(0, Math.min(100, percent));
                 m.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(max * percent / 100f), AudioManager.FLAG_SHOW_UI);
+                return o;
+            }
+            case "media": {
+                String k = a.getString("key");
+                int code = k.equals("next") ? KeyEvent.KEYCODE_MEDIA_NEXT
+                        : k.equals("pause") ? KeyEvent.KEYCODE_MEDIA_PAUSE : KeyEvent.KEYCODE_MEDIA_PLAY;
+                AudioManager m = (AudioManager) host.getSystemService(Context.AUDIO_SERVICE);
+                m.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, code));
+                m.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, code));
                 return o;
             }
             case "battery": {
@@ -299,6 +311,17 @@ class PhoneActions {
                 bestScore = score;
             }
         }
+        if (best == null) {
+            double top = 0; // the name may be in another script
+            for (ResolveInfo r : pm.queryIntentActivities(
+                    new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)) {
+                double alike = Names.score(wanted, r.loadLabel(pm).toString());
+                if (alike > top) {
+                    best = r;
+                    top = alike;
+                }
+            }
+        }
         if (best == null) throw new Problem("No app called \"" + wanted + "\" was found on this phone.");
         host.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
                 .setComponent(new ComponentName(best.activityInfo.packageName, best.activityInfo.name))
@@ -310,13 +333,38 @@ class PhoneActions {
         return s.matches("\\+?[0-9() -]{3,20}");
     }
 
-    /** Turns a contact name into a phone number, or explains why it can't. */
-    private String number(String to) throws Problem {
-        if (isNumber(to)) return to.replaceAll("[^0-9+]", "");
+    /** The real names of the contacts or the app the person may mean. Never asks for permission. */
+    JSONArray find(String kind, String wanted) {
+        JSONArray names = new JSONArray();
+        if (simple(wanted).isEmpty()) return names;
+        if (kind.equals("contact")) {
+            if (Build.VERSION.SDK_INT >= 23 && host.checkSelfPermission(Manifest.permission.READ_CONTACTS)
+                    != PackageManager.PERMISSION_GRANTED) return names;
+            for (String name : contacts(wanted).keySet()) if (names.length() < 6) names.put(name);
+            return names;
+        }
+        PackageManager pm = host.getPackageManager();
+        String best = null;
+        double top = 0;
+        for (ResolveInfo r : pm.queryIntentActivities(
+                new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)) {
+            String label = r.loadLabel(pm).toString();
+            double alike = simple(label).equals(simple(wanted)) ? 2 : Names.score(wanted, label);
+            if (alike > top) {
+                best = label;
+                top = alike;
+            }
+        }
+        return best == null ? names : names.put(best);
+    }
+
+    /** Contacts with this name and their numbers: exact names first, then part of a name, then names that sound alike. */
+    private Map<String, List<String>> contacts(String to) {
         String want = simple(to);
-        if (want.isEmpty()) throw new Problem("Ask who to contact.");
         Map<String, List<String>> exact = new LinkedHashMap<>();
         Map<String, List<String>> partial = new LinkedHashMap<>();
+        Map<String, List<String>> alike = new LinkedHashMap<>();
+        double top = 0;
         try (Cursor c = host.getContentResolver().query(Phone.CONTENT_URI,
                 new String[]{Phone.DISPLAY_NAME, Phone.NUMBER}, null, null,
                 Phone.IS_SUPER_PRIMARY + " DESC, " + Phone.IS_PRIMARY + " DESC")) {
@@ -327,14 +375,27 @@ class PhoneActions {
                 String have = simple(name);
                 Map<String, List<String>> into = have.equals(want) ? exact
                         : (" " + have + " ").contains(" " + want + " ") ? partial : null;
-                if (into == null) continue;
+                if (into == null) {
+                    double score = Names.score(to, name);
+                    if (score == 0 || score < top - 0.05) continue;
+                    if (score > top + 0.05) alike.clear();
+                    top = Math.max(top, score);
+                    into = alike;
+                }
                 List<String> numbers = into.get(name);
                 if (numbers == null) into.put(name, numbers = new ArrayList<>());
                 number = number.replaceAll("[^0-9+]", "");
                 if (!numbers.contains(number)) numbers.add(number);
             }
         }
-        Map<String, List<String>> found = exact.isEmpty() ? partial : exact;
+        return !exact.isEmpty() ? exact : !partial.isEmpty() ? partial : alike;
+    }
+
+    /** Turns a contact name into a phone number, or explains why it can't. */
+    private String number(String to) throws Problem {
+        if (isNumber(to)) return to.replaceAll("[^0-9+]", "");
+        if (simple(to).isEmpty()) throw new Problem("Ask who to contact.");
+        Map<String, List<String>> found = contacts(to);
         if (found.isEmpty()) throw new Problem("No contact called \"" + to + "\" was found.");
         if (found.size() > 1) {
             List<String> names = new ArrayList<>(found.keySet());

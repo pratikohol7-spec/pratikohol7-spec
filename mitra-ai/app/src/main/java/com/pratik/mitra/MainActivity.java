@@ -498,6 +498,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String find(String kind, String name) {
+            return actions.find(kind, name).toString();
+        }
+
+        @JavascriptInterface
         public String reminders() {
             return Reminders.all(MainActivity.this).toString();
         }
