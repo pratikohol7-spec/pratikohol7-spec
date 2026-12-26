@@ -1,0 +1,12 @@
+greeting:
+  - hello|hi|hey|namaste|(good morning|afternoon|evening) dicio|there?
+how_are_you:
+  - how are you doing|today?
+  - how is it going
+who_are_you:
+  - who are you
+  - (what is|s)|whats your name
+  - introduce yourself
+  - what can you do
+thanks:
+  - thanks|(thank you) (so|very much)|(a lot)|dicio?

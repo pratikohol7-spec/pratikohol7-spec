@@ -1,0 +1,19 @@
+ఐదు నిమిషాల టైమర్ పెట్టు => Timer.Set ; PT5M
+టైమర్ ఆపు => Timer.Cancel
+అమ్మకు ఫోన్ చేయి => Telephone.Dial ; who=అమ్మకు
+టైం ఎంత అయింది => CurrentTime.Query
+ఈరోజు ఏ రోజు => CurrentDate.Query
+ఈరోజు వాతావరణం ఎలా ఉంది => Weather.Current ; where=null
+టార్చ్ ఆఫ్ చేయి => Flashlight.TurnOff
+నన్ను ఉదయం ఆరున్నర గంటలకు లేపు => Alarm.Set ; T06:30
+నా అలారాలు చూపించు => Alarm.Show
+సౌండ్ పెంచు => Volume.Up
+సౌండ్ తగ్గించు => Volume.Down
+బ్లూటూత్ ఆన్ చేయి => DeviceSettings.Bluetooth
+నమస్తే => SmallTalk.Greeting
+మీరు ఎలా ఉన్నారు => SmallTalk.HowAreYou
+నువ్వు ఎవరు => SmallTalk.WhoAreYou
+ధన్యవాదాలు => SmallTalk.Thanks
+పాట ఆపు => Media.Pause
+కెమెరా తెరువు => Open.Query ; what=కెమెరా
+బాలు పాటలు పెట్టు => Music.Play

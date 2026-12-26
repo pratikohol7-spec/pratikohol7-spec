@@ -1,0 +1,4 @@
+play:
+  - play|(put on) .what.
+  - play .what. (on|in|from my? spotify|youtube|phone)?
+  - i want to listen to .what.

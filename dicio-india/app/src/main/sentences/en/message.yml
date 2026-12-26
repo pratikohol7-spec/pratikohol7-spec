@@ -1,0 +1,3 @@
+send:
+  - (send a|an? message|text|sms to?)|message|text .who. (saying|(that says)|(and say) that? .body.)?
+  - send .who. a message|text|sms (saying|(that says)|(and say) that? .body.)?

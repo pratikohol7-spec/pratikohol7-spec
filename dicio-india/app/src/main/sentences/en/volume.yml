@@ -1,0 +1,19 @@
+up:
+  - (turn up)|raise|increase the? volume|sound
+  - turn the? volume|sound up
+  - volume up|higher
+  - make it louder
+down:
+  - (turn down)|lower|decrease|reduce the? volume|sound
+  - turn the? volume|sound down
+  - volume down|lower
+  - make it quieter|softer
+mute:
+  - mute the? volume|sound|phone
+  - turn off the? volume|sound
+max:
+  - (set|turn|put the? volume|sound to|at)|(volume to?) (the? max|maximum|full)
+  - (max|maximum|full volume)
+set:
+  - set|turn|change|put the? volume|sound up|down? to|at? .level. percent?
+  - volume to|at? .level. percent?

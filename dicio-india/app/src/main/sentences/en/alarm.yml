@@ -1,0 +1,5 @@
+set:
+  - (set up?)|create|add|make|(turn on) an|a|the|my? alarm (for|at? .time.)|(for|in .duration. from? now?)?
+  - wake me up? (at? .time.)|(in .duration.)
+show:
+  - show|open|list|(what are) me? all? my|the? alarms

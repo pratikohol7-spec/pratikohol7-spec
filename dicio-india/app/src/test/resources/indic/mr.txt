@@ -1,0 +1,27 @@
+पाच मिनिटांचा टायमर लावा => Timer.Set ; PT5M
+दीड तासाचा टायमर लाव => Timer.Set ; PT1H30M
+टायमर बंद करा => Timer.Cancel
+रमेश ला फोन लावा => Telephone.Dial ; who=रमेश
+आईला कॉल कर => Telephone.Dial ; who=आईला
+किती वाजले => CurrentTime.Query
+आज कोणता वार आहे => CurrentDate.Query
+आजची तारीख काय आहे => CurrentDate.Query
+नाशिक मध्ये हवामान कसे आहे => Weather.Current ; where=नाशिक
+आजचे हवामान सांगा => Weather.Current ; where=null
+टॉर्च बंद करा => Flashlight.TurnOff
+सकाळी 7 वाजताचा अलार्म लावा => Alarm.Set ; T07:00
+मला सकाळी साडे सहा वाजता उठवा => Alarm.Set ; T06:30
+माझे अलार्म दाखवा => Alarm.Show
+रमेशला मेसेज पाठवा => Message.Send ; who=रमेशला ; body=null
+आवाज वाढवा => Volume.Up
+आवाज कमी करा => Volume.Down
+ब्लूटूथ चालू करा => DeviceSettings.Bluetooth
+नमस्कार => SmallTalk.Greeting
+तू कसा आहेस => SmallTalk.HowAreYou
+तू कोण आहेस => SmallTalk.WhoAreYou
+धन्यवाद => SmallTalk.Thanks
+नाणे उडवा => Random.Coin
+पुढचे गाणे लावा => Media.Next
+गाणे थांबवा => Media.Pause
+कॅमेरा उघडा => Open.Query ; what=कॅमेरा
+लताची गाणी लावा => Music.Play

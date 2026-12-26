@@ -1,0 +1,5 @@
+coin:
+  - flip|toss a|the? coin
+  - heads or tails
+dice:
+  - roll|throw a|the? dice|die

@@ -1,0 +1,20 @@
+ପାଞ୍ଚ ମିନିଟର ଟାଇମର ରଖ => Timer.Set ; PT5M
+ଦେଢ଼ ଘଣ୍ଟାର ଟାଇମର ରଖ => Timer.Set ; PT1H30M
+ଟାଇମର ବନ୍ଦ କର => Timer.Cancel
+ମାଆଙ୍କୁ ଫୋନ କର => Telephone.Dial ; who=ମାଆଙ୍କୁ
+କେତେଟା ବାଜିଲା => CurrentTime.Query
+ଆଜି କେଉଁ ଦିନ => CurrentDate.Query
+ଆଜିର ପାଣିପାଗ କେମିତି ଅଛି => Weather.Current ; where=null
+ଟର୍ଚ୍ଚ ବନ୍ଦ କର => Flashlight.TurnOff
+ମୋତେ ସକାଳ ସାଢ଼େ ଛଅଟାରେ ଉଠାଅ => Alarm.Set ; T06:30
+ମୋର ଆଲାର୍ମ ଦେଖାଅ => Alarm.Show
+ଶବ୍ଦ ବଢ଼ାଅ => Volume.Up
+ଶବ୍ଦ କମାଅ => Volume.Down
+ବ୍ଲୁଟୁଥ ଅନ କର => DeviceSettings.Bluetooth
+ନମସ୍କାର => SmallTalk.Greeting
+ତୁମେ କେମିତି ଅଛ => SmallTalk.HowAreYou
+ତୁମେ କିଏ => SmallTalk.WhoAreYou
+ଧନ୍ୟବାଦ => SmallTalk.Thanks
+ଗୀତ ବନ୍ଦ କର => Media.Pause
+କ୍ୟାମେରା ଖୋଲ => Open.Query ; what=କ୍ୟାମେରା
+ଅକ୍ଷୟଙ୍କ ଗୀତ ବଜାଅ => Music.Play

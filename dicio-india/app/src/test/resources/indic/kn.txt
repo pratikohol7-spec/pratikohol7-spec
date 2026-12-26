@@ -1,0 +1,19 @@
+ಐದು ನಿಮಿಷದ ಟೈಮರ್ ಇಡಿ => Timer.Set ; PT5M
+ಟೈಮರ್ ನಿಲ್ಲಿಸಿ => Timer.Cancel
+ಅಮ್ಮನಿಗೆ ಫೋನ್ ಮಾಡಿ => Telephone.Dial ; who=ಅಮ್ಮನಿಗೆ
+ಸಮಯ ಎಷ್ಟು => CurrentTime.Query
+ಇವತ್ತು ಯಾವ ದಿನ => CurrentDate.Query
+ಇವತ್ತಿನ ಹವಾಮಾನ ಹೇಗಿದೆ => Weather.Current ; where=null
+ಟಾರ್ಚ್ ಆಫ್ ಮಾಡಿ => Flashlight.TurnOff
+ನನ್ನನ್ನು ಬೆಳಿಗ್ಗೆ ಆರೂವರೆ ಗಂಟೆಗೆ ಎಬ್ಬಿಸಿ => Alarm.Set ; T06:30
+ನನ್ನ ಅಲಾರಂ ತೋರಿಸಿ => Alarm.Show
+ಸೌಂಡ್ ಹೆಚ್ಚಿಸಿ => Volume.Up
+ಸೌಂಡ್ ಕಡಿಮೆ ಮಾಡಿ => Volume.Down
+ಬ್ಲೂಟೂತ್ ಆನ್ ಮಾಡಿ => DeviceSettings.Bluetooth
+ನಮಸ್ಕಾರ => SmallTalk.Greeting
+ನೀವು ಹೇಗಿದ್ದೀರಿ => SmallTalk.HowAreYou
+ನೀನು ಯಾರು => SmallTalk.WhoAreYou
+ಧನ್ಯವಾದ => SmallTalk.Thanks
+ಹಾಡು ನಿಲ್ಲಿಸಿ => Media.Pause
+ಕ್ಯಾಮೆರಾ ತೆರೆಯಿರಿ => Open.Query ; what=ಕ್ಯಾಮೆರಾ
+ರಾಜ್ ಹಾಡುಗಳನ್ನು ಹಾಕಿ => Music.Play

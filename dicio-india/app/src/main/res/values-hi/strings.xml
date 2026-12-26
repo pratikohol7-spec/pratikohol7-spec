@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_open">मेनू खोलें</string>
+    <string name="drawer_close">मेनू बंद करें</string>
+    <string name="drawer_header_subtitle">आपका सहायक</string>
+    <string name="back">वापस</string>
+    <string name="clear">मिटाएँ</string>
+    <string name="share">साझा करें</string>
+    <string name="open_with">इससे खोलें</string>
+    <string name="no_app_to_open_intent">इसे खोलने के लिए कोई ऐप नहीं है</string>
+    <string name="copy_to_clipboard">कॉपी करें</string>
+    <string name="copied_to_clipboard">कॉपी हो गया</string>
+    <string name="done">हो गया</string>
+    <string name="permission_denied">अनुमति नहीं मिली</string>
+    <string name="download">डाउनलोड</string>
+    <string name="stt_not_available">बोलकर लिखना उपलब्ध नहीं है</string>
+    <string name="here_is_what_i_can_do">मैं ये काम कर सकता हूँ!</string>
+    <string name="all_skills_disabled_title">सभी सुविधाएँ बंद हैं</string>
+    <string name="text_input_hint">कुछ भी पूछिए…</string>
+    <string name="error_unzipping">अनज़िप करने में गड़बड़ी</string>
+    <string name="error_downloading">डाउनलोड करने में गड़बड़ी</string>
+    <string name="loaded">तैयार</string>
+    <string name="grant_microphone_permission">माइक्रोफ़ोन की अनुमति दें</string>
+    <string name="error_loading">लोड करने में गड़बड़ी</string>
+    <string name="start_listening">सुनना शुरू करें</string>
+    <string name="unzipping">अनज़िप हो रहा है…</string>
+    <string name="downloaded">डाउनलोड हो गया</string>
+    <string name="stt_download">आवाज़ पहचान डाउनलोड करें</string>
+    <string name="stt_unzip">आवाज़ पहचान अनज़िप करें</string>
+    <string name="listening">सुन रहा हूँ…</string>
+</resources>

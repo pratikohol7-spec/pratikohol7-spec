@@ -1,0 +1,9 @@
+wifi:
+  - (turn|switch on|off)|open|enable|disable|connect the? (wi fi)|wifi settings?
+  - (turn|switch the? (wi fi)|wifi on|off)
+internet:
+  - (turn|switch on|off)|open|enable|disable the? (mobile? data)|internet settings?
+  - (turn|switch the? (mobile? data)|internet on|off)
+bluetooth:
+  - (turn|switch on|off)|open|enable|disable the? bluetooth settings?
+  - (turn|switch the? bluetooth on|off)

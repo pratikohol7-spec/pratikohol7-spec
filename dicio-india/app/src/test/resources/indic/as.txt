@@ -1,0 +1,20 @@
+পাঁচ মিনিটৰ টাইমাৰ দিয়ক => Timer.Set ; PT5M
+ডেৰ ঘণ্টাৰ টাইমাৰ দিয়ক => Timer.Set ; PT1H30M
+টাইমাৰ বন্ধ কৰক => Timer.Cancel
+মাক ফোন কৰক => Telephone.Dial ; who=মাক
+কেইটা বাজিছে => CurrentTime.Query
+আজি কি বাৰ => CurrentDate.Query
+আজিৰ বতৰ কেনে => Weather.Current ; where=null
+টৰ্চ বন্ধ কৰক => Flashlight.TurnOff
+মোক ৰাতিপুৱা চাৰে ছয় বজাত জগাই দিয়ক => Alarm.Set ; T06:30
+মোৰ এলাৰ্ম দেখুৱাওক => Alarm.Show
+শব্দ বঢ়াওক => Volume.Up
+শব্দ কমাওক => Volume.Down
+ব্লুটুথ অন কৰক => DeviceSettings.Bluetooth
+নমস্কাৰ => SmallTalk.Greeting
+আপুনি কেনে আছে => SmallTalk.HowAreYou
+আপুনি কোন => SmallTalk.WhoAreYou
+ধন্যবাদ => SmallTalk.Thanks
+গান বন্ধ কৰক => Media.Pause
+কেমেৰা খোলক => Open.Query ; what=কেমেৰা
+জুবিনৰ গান বজাওক => Music.Play

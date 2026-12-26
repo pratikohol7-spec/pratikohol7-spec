@@ -1,0 +1,42 @@
+पांच मिनट का टाइमर लगाओ => Timer.Set ; PT5M
+डेढ़ घंटे का टाइमर लगा दो => Timer.Set ; PT1H30M
+10 मिनट का टाइमर सेट करो => Timer.Set ; PT10M
+टाइमर बंद करो => Timer.Cancel
+टाइमर में कितना समय बचा है => Timer.Query
+रमेश को फोन लगाओ => Telephone.Dial ; who=रमेश
+मम्मी को कॉल करो => Telephone.Dial ; who=मम्मी
+कितने बजे हैं => CurrentTime.Query
+टाइम क्या हुआ है => CurrentTime.Query
+आज कौन सा दिन है => CurrentDate.Query
+आज की तारीख क्या है => CurrentDate.Query
+दिल्ली का मौसम कैसा है => Weather.Current ; where=दिल्ली
+आज का मौसम बताओ => Weather.Current ; where=null
+टॉर्च बंद कर दो => Flashlight.TurnOff
+अलार्म दिखाओ => Alarm.Show
+सुबह 7 बजे का अलार्म लगाओ => Alarm.Set ; T07:00
+मुझे सुबह साढ़े छह बजे जगा देना => Alarm.Set ; T06:30
+अलार्म लगाओ => Alarm.Set ; time=null
+मुझे 10 मिनट बाद चाय बनाना याद दिलाना => Reminder.Create ; what=चाय बनाना ; PT10M
+मेरे रिमाइंडर दिखाओ => Reminder.Query
+रमेश को मैसेज भेजो => Message.Send ; who=रमेश ; body=null
+रमेश को मैसेज भेजो कि मैं आ रहा हूं => Message.Send ; who=रमेश ; body=मैं आ रहा हूं
+आवाज बढ़ाओ => Volume.Up
+वॉल्यूम कम करो => Volume.Down
+वॉल्यूम 50 प्रतिशत करो => Volume.Set ; level=50
+ब्लूटूथ चालू करो => DeviceSettings.Bluetooth
+वाईफाई बंद करो => DeviceSettings.Wifi
+नमस्ते => SmallTalk.Greeting
+तुम कैसे हो => SmallTalk.HowAreYou
+तुम कौन हो => SmallTalk.WhoAreYou
+तुम्हारा नाम क्या है => SmallTalk.WhoAreYou
+धन्यवाद => SmallTalk.Thanks
+सिक्का उछालो => Random.Coin
+अगला गाना चलाओ => Media.Next
+गाना रोको => Media.Pause
+व्हाट्सएप खोलो => Open.Query ; what=व्हाट्सएप
+स्टेशन का रास्ता दिखाओ => Navigation.Query ; where=स्टेशन
+मेरी नोटिफिकेशन पढ़ो => Notify.Notifications
+गुड मॉर्निंग को हिंदी में क्या कहते हैं => Translation.Translate ; target=हिंदी
+पांच गुणा चार कितना होता है => Calculator.Calculate ; calculation=पांच गुणा चार
+अरिजीत के गाने चलाओ => Music.Play
+मुझे 5 मिनट बाद दवा लेने की याद दिलाना => Reminder.Create ; what=दवा लेने,

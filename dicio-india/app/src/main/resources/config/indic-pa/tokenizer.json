@@ -1,0 +1,407 @@
+{
+ "spaces": " \t\n\f\r;_!?<>|=[]{}~^`'\"।()",
+ "characters_as_word": "%:-+.,/",
+ "raw_number_categories": [
+  "number",
+  "raw"
+ ],
+ "plural_endings": [],
+ "word_matches": [
+  {
+   "categories": [
+    "today"
+   ],
+   "values": [
+    "ਅੱਜ"
+   ]
+  },
+  {
+   "categories": [
+    "tomorrow"
+   ],
+   "values": [
+    "ਕੱਲ"
+   ]
+  },
+  {
+   "categories": [
+    "tomorrow"
+   ],
+   "values": [
+    "ਕੱਲ੍ਹ"
+   ]
+  },
+  {
+   "categories": [
+    "tomorrow"
+   ],
+   "values": [
+    "ਭਲਕੇ"
+   ]
+  },
+  {
+   "categories": [
+    "day_after_tomorrow"
+   ],
+   "values": [
+    "ਪਰਸੋਁ"
+   ]
+  },
+  {
+   "categories": [
+    "day_after_tomorrow"
+   ],
+   "values": [
+    "ਪਰਸੋਂ"
+   ]
+  },
+  {
+   "categories": [
+    "morning"
+   ],
+   "values": [
+    "am"
+   ]
+  },
+  {
+   "categories": [
+    "morning"
+   ],
+   "values": [
+    "ਸਵੇਰ"
+   ]
+  },
+  {
+   "categories": [
+    "morning"
+   ],
+   "values": [
+    "ਸਵੇਰੇ"
+   ]
+  },
+  {
+   "categories": [
+    "noon"
+   ],
+   "values": [
+    "ਦੁਪਹਿਰ"
+   ]
+  },
+  {
+   "categories": [
+    "noon"
+   ],
+   "values": [
+    "ਦੁਪਹਿਰੇ"
+   ]
+  },
+  {
+   "categories": [
+    "evening"
+   ],
+   "values": [
+    "pm"
+   ]
+  },
+  {
+   "categories": [
+    "evening"
+   ],
+   "values": [
+    "ਸ਼ਾਮ"
+   ]
+  },
+  {
+   "categories": [
+    "evening"
+   ],
+   "values": [
+    "ਸ਼ਾਮੀਁ"
+   ]
+  },
+  {
+   "categories": [
+    "evening"
+   ],
+   "values": [
+    "ਸ਼ਾਮੀਂ"
+   ]
+  },
+  {
+   "categories": [
+    "evening"
+   ],
+   "values": [
+    "ਸਾਮ"
+   ]
+  },
+  {
+   "categories": [
+    "evening"
+   ],
+   "values": [
+    "ਸਾਮੀਁ"
+   ]
+  },
+  {
+   "categories": [
+    "evening"
+   ],
+   "values": [
+    "ਸਾਮੀਂ"
+   ]
+  },
+  {
+   "categories": [
+    "night"
+   ],
+   "values": [
+    "ਰਾਤ"
+   ]
+  },
+  {
+   "categories": [
+    "night"
+   ],
+   "values": [
+    "ਰਾਤੀਁ"
+   ]
+  },
+  {
+   "categories": [
+    "night"
+   ],
+   "values": [
+    "ਰਾਤੀਂ"
+   ]
+  },
+  {
+   "categories": [
+    "clock"
+   ],
+   "values": [
+    "ਵਜੇ"
+   ]
+  },
+  {
+   "categories": [
+    "clock"
+   ],
+   "values": [
+    "ਵੱਜ"
+   ]
+  },
+  {
+   "categories": [
+    "ignore"
+   ],
+   "values": [
+    "ਅਤੇ"
+   ]
+  },
+  {
+   "categories": [
+    "ignore"
+   ],
+   "values": [
+    "ਤੇ"
+   ]
+  },
+  {
+   "categories": [
+    "ignore"
+   ],
+   "values": [
+    "ਦੇ"
+   ]
+  },
+  {
+   "categories": [
+    "ignore"
+   ],
+   "values": [
+    "ਨੂੰ"
+   ]
+  },
+  {
+   "categories": [
+    "point"
+   ],
+   "values": [
+    "ਦਸਮਲਵ"
+   ]
+  },
+  {
+   "categories": [
+    "point"
+   ],
+   "values": [
+    "ਦਸ਼ਮਲਵ"
+   ]
+  },
+  {
+   "categories": [
+    "point"
+   ],
+   "values": [
+    "ਪੁਆਇੰਟ"
+   ]
+  }
+ ],
+ "number_mappings": [
+  {
+   "categories": [
+    "number"
+   ],
+   "values": {
+    "ਜ਼ੀਰੋ": 0,
+    "ਜੀਰੋ": 0,
+    "ਸਿਫਰ": 0,
+    "ਸਿਫ਼ਰ": 0,
+    "ਇਕ": 1,
+    "ਇੱਕ": 1,
+    "ਦੋ": 2,
+    "ਤਿੰਨ": 3,
+    "ਚਾਰ": 4,
+    "ਪੰਜ": 5,
+    "ਛੇ": 6,
+    "ਸੱਤ": 7,
+    "ਅੱਠ": 8,
+    "ਨੌ": 9,
+    "ਨੌਁ": 9,
+    "ਨੌਂ": 9,
+    "ਦਸ": 10,
+    "ਗਿਆਰਾਁ": 11,
+    "ਗਿਆਰਾਂ": 11,
+    "ਬਾਰਾਁ": 12,
+    "ਬਾਰਾਂ": 12,
+    "ਤੇਰਾਁ": 13,
+    "ਤੇਰਾਂ": 13,
+    "ਚੌਦਾਁ": 14,
+    "ਚੌਦਾਂ": 14,
+    "ਪੰਦਰਾਁ": 15,
+    "ਪੰਦਰਾਂ": 15,
+    "ਸੋਲਾਁ": 16,
+    "ਸੋਲਾਂ": 16,
+    "ਸਤਾਰਾਁ": 17,
+    "ਸਤਾਰਾਂ": 17,
+    "ਅਠਾਰਾਁ": 18,
+    "ਅਠਾਰਾਂ": 18,
+    "ਉੱਨੀ": 19,
+    "ਵੀਹ": 20,
+    "ਇੱਕੀ": 21,
+    "ਬਾਈ": 22,
+    "ਤੇਈ": 23,
+    "ਚੌਵੀ": 24,
+    "ਪੱਚੀ": 25,
+    "ਛੱਬੀ": 26,
+    "ਸਤਾਈ": 27,
+    "ਅਠਾਈ": 28,
+    "ਉਨੱਤੀ": 29,
+    "ਤੀਹ": 30,
+    "ਪੈਁਤੀ": 35,
+    "ਪੈਂਤੀ": 35,
+    "ਚਾਲੀ": 40,
+    "ਪੈਁਤਾਲੀ": 45,
+    "ਪੈਂਤਾਲੀ": 45,
+    "ਪੰਤਾਲੀ": 45,
+    "ਪੰਜਾਹ": 50,
+    "ਪਚਵੰਜਾ": 55,
+    "ਸੱਠ": 60,
+    "ਸੱਤਰ": 70,
+    "ਪਚੱਤਰ": 75,
+    "ਪੰਝੱਤਰ": 75,
+    "ਅੱਸੀ": 80,
+    "ਨੱਬੇ": 90,
+    "ਪਚਾਨਵੇਁ": 95,
+    "ਪਚਾਨਵੇਂ": 95,
+    "ਨੜਿੰਨਵੇਁ": 99,
+    "ਨੜਿੰਨਵੇਂ": 99
+   }
+  },
+  {
+   "categories": [
+    "number",
+    "hundred"
+   ],
+   "values": {
+    "ਸੌ": 100
+   }
+  },
+  {
+   "categories": [
+    "number",
+    "scale"
+   ],
+   "values": {
+    "ਹਜ਼ਾਰ": 1000,
+    "ਹਜਾਰ": 1000,
+    "ਲੱਖ": 100000,
+    "ਕਰੋੜ": 10000000
+   }
+  },
+  {
+   "categories": [
+    "number"
+   ],
+   "values": {
+    "ਅੱਧਾ": 0.5,
+    "ਅੱਧੇ": 0.5,
+    "ਡੇਢ": 1.5,
+    "ਡੇਢ਼": 1.5,
+    "ਢਾਈ": 2.5
+   }
+  },
+  {
+   "categories": [
+    "number",
+    "fraction_add"
+   ],
+   "values": {
+    "ਸਵਾ": 0.25,
+    "ਸਾਢ਼ੇ": 0.5,
+    "ਸਾਢੇ": 0.5,
+    "ਪੌਣੇ": -0.25
+   }
+  }
+ ],
+ "duration_words": {
+  "1 SECONDS": [
+   "ਸਕਿੰਟ",
+   "ਸਕਿੰਟਾਁ",
+   "ਸਕਿੰਟਾਂ",
+   "ਸੈਕਿੰਡ",
+   "ਸੈਕੰਡ"
+  ],
+  "1 MINUTES": [
+   "ਮਿੰਟ",
+   "ਮਿੰਟਾਁ",
+   "ਮਿੰਟਾਂ"
+  ],
+  "1 HOURS": [
+   "ਘੰਟਾ",
+   "ਘੰਟਿਆਁ",
+   "ਘੰਟਿਆਂ",
+   "ਘੰਟੇ"
+  ],
+  "1 DAYS": [
+   "ਦਿਨ",
+   "ਦਿਨਾਁ",
+   "ਦਿਨਾਂ"
+  ],
+  "1 WEEKS": [
+   "ਹਫਤਾ",
+   "ਹਫਤੇ",
+   "ਹਫ਼ਤਾ",
+   "ਹਫ਼ਤੇ"
+  ],
+  "1 MONTHS": [
+   "ਮਹੀਨਾ",
+   "ਮਹੀਨੇ"
+  ],
+  "1 YEARS": [
+   "ਸਾਲ"
+  ]
+ },
+ "duration_restrict_after_number": []
+}

@@ -1,0 +1,19 @@
+ஐந்து நிமிட டைமர் வை => Timer.Set ; PT5M
+டைமரை நிறுத்து => Timer.Cancel
+அம்மாவுக்கு போன் பண்ணு => Telephone.Dial ; who=அம்மாவுக்கு
+நேரம் என்ன => CurrentTime.Query
+இன்று என்ன கிழமை => CurrentDate.Query
+இன்றைய வானிலை எப்படி => Weather.Current ; where=null
+டார்ச் ஆஃப் செய் => Flashlight.TurnOff
+என்னை காலை ஆறரை மணிக்கு எழுப்பு => Alarm.Set ; T06:30
+என் அலாரங்களை காட்டு => Alarm.Show
+சத்தத்தை அதிகரி => Volume.Up
+சத்தத்தை குறை => Volume.Down
+புளூடூத் ஆன் செய் => DeviceSettings.Bluetooth
+வணக்கம் => SmallTalk.Greeting
+நீங்கள் எப்படி இருக்கிறீர்கள் => SmallTalk.HowAreYou
+நீ யார் => SmallTalk.WhoAreYou
+நன்றி => SmallTalk.Thanks
+பாட்டை நிறுத்து => Media.Pause
+கேமரா திற => Open.Query ; what=கேமரா
+ராஜா பாடல்கள் போடு => Music.Play

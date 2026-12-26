@@ -1,0 +1,19 @@
+അഞ്ച് മിനിറ്റ് ടൈമർ വെക്കൂ => Timer.Set ; PT5M
+ടൈമർ നിർത്തൂ => Timer.Cancel
+അമ്മയെ വിളിക്കൂ => Telephone.Dial ; who=അമ്മയെ
+സമയം എത്രയായി => CurrentTime.Query
+ഇന്ന് ഏത് ദിവസമാണ് => CurrentDate.Query
+ഇന്നത്തെ കാലാവസ്ഥ എങ്ങനെയുണ്ട് => Weather.Current ; where=null
+ടോർച്ച് ഓഫ് ചെയ്യൂ => Flashlight.TurnOff
+എന്നെ രാവിലെ ആറര മണിക്ക് ഉണർത്തൂ => Alarm.Set ; T06:30
+എന്റെ അലാറം കാണിക്കൂ => Alarm.Show
+ശബ്ദം കൂട്ടൂ => Volume.Up
+ശബ്ദം കുറയ്ക്കൂ => Volume.Down
+ബ്ലൂടൂത്ത് ഓൺ ചെയ്യൂ => DeviceSettings.Bluetooth
+നമസ്കാരം => SmallTalk.Greeting
+സുഖമാണോ => SmallTalk.HowAreYou
+നീ ആരാണ് => SmallTalk.WhoAreYou
+നന്ദി => SmallTalk.Thanks
+പാട്ട് നിർത്തൂ => Media.Pause
+ക്യാമറ തുറക്കൂ => Open.Query ; what=ക്യാമറ
+യേശുദാസിന്റെ പാട്ടുകൾ വെക്കൂ => Music.Play

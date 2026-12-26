@@ -1,0 +1,8 @@
+create:
+  - remind me to|about|that? .what. (at|on? .time.)|(in .duration.)
+  - remind me (at|on? .time.)|(in .duration.) to|about|that? .what.
+  - remind me to|about|that .what.
+  - (set|create|add|make a|an? reminder)|(remind me) (to|for|about .what.)? (at|for|on? .time.)|(in .duration.)?
+query:
+  - (show|list|read|tell me?)|(what are) all? my|the reminders
+  - do i have any? reminders

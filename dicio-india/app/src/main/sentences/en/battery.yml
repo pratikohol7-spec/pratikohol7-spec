@@ -1,0 +1,4 @@
+query:
+  - (what|(what s|is)|whats|(how is|s) the|my? (phone s?)? battery level|percentage|status|charge|like?)
+  - how much battery|charge|(battery charge)|power (do i have)|(is there)|(is left)? left|remaining?
+  - battery level|percentage|status
