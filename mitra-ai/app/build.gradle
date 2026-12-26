@@ -1,0 +1,39 @@
+plugins { id 'com.android.application' }
+
+// Optional: signing details live in keystore.properties, which is never committed.
+def ks = new Properties()
+def ksFile = rootProject.file('keystore.properties')
+if (ksFile.exists()) ksFile.withInputStream { ks.load(it) }
+
+android {
+    namespace 'com.pratik.mitra'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.pratik.mitra'
+        minSdk 21
+        targetSdk 36
+        versionCode 3
+        versionName '3.0'
+        // Tests can point a debug build at a pretend Gemini: -PapiBase=http://10.0.2.2:8099/v1beta/
+        buildConfigField 'String', 'API_BASE', '"https://generativelanguage.googleapis.com/v1beta/"'
+    }
+    signingConfigs {
+        if (ksFile.exists()) release {
+            storeFile file(ks['storeFile'])
+            storePassword ks['storePassword']
+            keyAlias ks['keyAlias']
+            keyPassword ks['keyPassword']
+        }
+    }
+    buildFeatures { buildConfig true }
+    buildTypes {
+        debug {
+            if (project.hasProperty('apiBase')) buildConfigField 'String', 'API_BASE', "\"${project.apiBase}\""
+        }
+        release { if (ksFile.exists()) signingConfig signingConfigs.release }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
