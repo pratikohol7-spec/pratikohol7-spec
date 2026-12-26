@@ -16,6 +16,7 @@ function fakePhone() {
     copy: t => { st.copied = t; }, share() {}, open() {}, cancel(id) { st.cancelled = id; },
     listen: l => { st.listening = (st.listening || 0) + 1; st.lang = l; }, speak: (t, l) => { st.spoken = [t, l]; }, stopVoice() {},
     reminders: () => '[{"id":7,"at":1798300000000,"text":"Pay rent"}]', cancelReminder() {}, openMain() {}, close() { st.closed = 1; },
+    find: (kind, n) => JSON.stringify({ contact: { 'रमेश': ['Ramesh Patil'], Amit: ['Amit Joshi', 'Amit Shah'] }, app: { WhatsApp: ['WhatsApp'] } }[kind][n] || []),
     action(id, n, a) { st.actions.push([n, JSON.parse(a)]); setTimeout(() => window.onAction(id, '{"ok":true}'), 5); },
     request(id, p, body) {
       st.calls.push({ p, body });
@@ -149,6 +150,24 @@ function fakePhone() {
   await page.waitForFunction(() => __st.actions.length === 4);
   assert.deepEqual(await page.evaluate(() => __st.actions[3]), ['set_alarm', { hour: 18, minute: 30 }]);
   await page.waitForSelector('[aria-label=Send]');
+
+  // Commands the phone understands itself never reach Gemini, and show the real contact name.
+  await mode('ok');
+  const asked = await page.evaluate(() => __st.calls.length), idle = () => page.waitForSelector('[aria-label=Send]');
+  await say('रमेशला फोन लाव'); await page.waitForSelector('.card');
+  assert.equal(await page.textContent('.card p'), 'Ramesh Patil ला फोन लावू?');
+  await shot('9-marathi');
+  await page.click('.card .yes'); await page.waitForSelector('text=झालं.');
+  assert.deepEqual(await page.evaluate(() => __st.actions.pop()), ['call', { to: 'Ramesh Patil' }]);
+  await say('call Amit'); await page.waitForSelector('text=Amit Joshi, Amit Shah?'); await idle();
+  await say('what is 25 times 4'); await page.waitForSelector('text=25 × 4 = 100'); await idle();
+  assert.equal(await page.evaluate(() => __st.calls.length), asked);
+  await page.click('#mic'); await page.evaluate(() => onVoice('final', 'सुबह सात बजे का अलार्म लगाओ')); await page.waitForSelector('.card');
+  assert.deepEqual(await page.evaluate(() => __st.spoken), ['7:00 AM का अलार्म लगाऊँ?', 'hi-IN']);
+  await page.evaluate(() => { onVoice('spoken', ''); onVoice('final', 'नहीं'); });
+  await page.evaluate(() => onVoice('none', '')); await idle();
+  await say('call me Pratik'); await page.waitForFunction(n => __st.calls.length === n + 1, asked); await idle();
+  await say('start a business'); await page.waitForFunction(n => __st.calls.length === n + 2, asked); await idle();
 
   // A chat saved by the pop-up is kept and shown; a backup is restored without duplicates.
   await page.evaluate(() => { const d = JSON.parse(__st.file); d.chats.unshift({ id: 'pop', title: 'From pop-up', messages: [] }); __st.file = JSON.stringify(d); onShow(); });
