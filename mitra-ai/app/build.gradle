@@ -1,0 +1,33 @@
+plugins { id 'com.android.application' }
+
+// Optional: signing details live in keystore.properties, which is never committed.
+def ks = new Properties()
+def ksFile = rootProject.file('keystore.properties')
+if (ksFile.exists()) ksFile.withInputStream { ks.load(it) }
+
+android {
+    namespace 'com.pratik.mitra'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.pratik.mitra'
+        minSdk 21
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        if (ksFile.exists()) release {
+            storeFile file(ks['storeFile'])
+            storePassword ks['storePassword']
+            keyAlias ks['keyAlias']
+            keyPassword ks['keyPassword']
+        }
+    }
+    buildTypes {
+        release { if (ksFile.exists()) signingConfig signingConfigs.release }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
