@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="backdrop" hidden></div>
 <div id="app">
   <header>
     <button id="menu" class="icon" aria-label="Chats and settings"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
@@ -16,10 +17,14 @@
   </header>
   <main id="log"></main>
   <div id="preview" hidden><img id="thumb" alt="Attached photo"><button id="unpin">Remove photo</button></div>
-  <footer>
+  <div id="voicebar" hidden>
+    <span id="voicetext" aria-live="polite">Listening…</span>
+    <button id="voicestop">Stop</button>
+  </div>
+  <footer id="composer">
     <button id="photo" class="icon" aria-label="Attach photo"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01"/></svg></button>
     <textarea id="input" rows="1" placeholder="Message" aria-label="Message"></textarea>
-    <button id="mic" class="icon" aria-label="Speak"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button id="mic" class="icon" aria-label="Talk to Mitra AI"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <button id="send" class="icon" aria-label="Send"><svg viewBox="0 0 24 24"><path id="sendpath" d="M12 19V5M6 11l6-6 6 6"/></svg></button>
   </footer>
 </div>
@@ -47,7 +52,7 @@
     <p id="keyerr" class="err" role="alert"></p>
     <button id="savekey" class="primary">Connect</button>
     <button id="cancelkey" class="secondary">Cancel</button>
-    <p class="note">On the free plan, Google may use your messages to improve its products, and people may read them. Don't send passwords or private documents. Your key is saved only on this phone. If you turn on billing for your key in Google, Google can charge you.</p>
+    <p class="note">On the free plan, Google may use your messages to improve its products, and people may read them. Don't send passwords or private documents. Your key is saved only on this phone. If you use phone actions, results such as your reminders are sent too. If you turn on billing for your key in Google, Google can charge you.</p>
   </div>
 </section>
 
@@ -57,6 +62,25 @@
     <label for="model">AI model</label>
     <select id="model"></select>
     <p class="note">Automatic picks a fast Flash model and tries another if one is busy or out of free messages. Other models may not be free.</p>
+    <label class="check"><input id="phone" type="checkbox"> Phone actions</label>
+    <p class="note">Lets Mitra AI set alarms, write messages, open apps and more. It asks you first. You press the final Send or Call button yourself.</p>
+    <label for="lang">Voice language</label>
+    <select id="lang">
+      <option value="">Same as phone</option>
+      <option value="en-IN">English</option>
+      <option value="hi-IN">Hindi</option>
+      <option value="mr-IN">Marathi</option>
+    </select>
+    <button id="assistant" class="secondary">Set as default assistant</button>
+    <p class="note">Then hold your phone's home or power button to open Mitra AI over any app.</p>
+    <button id="notify" class="secondary">Allow reading notifications</button>
+    <p class="note">Needed only for notification summaries. Mitra AI reads them only when you ask and agree, then sends them to Google. It hides numbers that look like login codes. If Android blocks the switch, open App info for Mitra AI, tap the three dots, then Allow restricted settings.</p>
+    <h3>Reminders</h3>
+    <div id="reminders"></div>
+    <h3>Chats and key</h3>
+    <button id="backup" class="secondary">Back up chats</button>
+    <button id="restore" class="secondary">Restore chats</button>
+    <p class="note">The backup file has your chats and photos but not your API key. Anyone with the file can read it.</p>
     <button id="changekey" class="secondary">Change API key</button>
     <button id="wipe" class="danger">Delete all chats</button>
     <button id="closeprefs" class="primary">Done</button>

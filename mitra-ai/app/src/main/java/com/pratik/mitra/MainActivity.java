@@ -1,22 +1,27 @@
 package com.pratik.mitra;
 
+import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.provider.Settings;
 import android.speech.RecognizerIntent;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
+import android.webkit.JsResult;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -40,15 +45,24 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** Hosts the chat screen (assets/index.html) and does its networking and storage. */
 public class MainActivity extends Activity {
-    private static final String API = "https://generativelanguage.googleapis.com/v1beta/";
     private static final int PICK_IMAGE = 1;
     private static final int SPEECH = 2;
+    private static final int BACKUP = 3;
+    private static final int RESTORE = 4;
+
+    interface Done {
+        void run(boolean ok);
+    }
 
     private static long lastPageCrash;
 
@@ -57,12 +71,19 @@ public class MainActivity extends Activity {
     private SharedPreferences prefs;
     private ValueCallback<Uri[]> fileCallback;
     private final Map<Integer, HttpURLConnection> active = new ConcurrentHashMap<>();
-    private final Object fileLock = new Object();
+    private final Map<Integer, Done> permissionWaiters = new HashMap<>();
+    private int nextPermission = 100;
+    private Voice voice;
+    private PhoneActions actions;
+    // Shared by the main screen and the pop-up, which use the same file.
+    private static final Object fileLock = new Object();
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         prefs = getSharedPreferences("mitra", MODE_PRIVATE);
+        voice = new Voice(this);
+        actions = new PhoneActions(this);
         root = new FrameLayout(this);
         web = new WebView(this);
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
@@ -79,6 +100,7 @@ public class MainActivity extends Activity {
         }
         applyColors();
 
+        if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setAllowContentAccess(true); // needed to read a photo the user picks
@@ -105,6 +127,30 @@ public class MainActivity extends Activity {
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
+            // Plain dialogs, without the web page address Android adds to them.
+            @Override
+            public boolean onJsAlert(WebView v, String url, String text, JsResult r) {
+                return ask(text, r, false);
+            }
+
+            @Override
+            public boolean onJsConfirm(WebView v, String url, String text, JsResult r) {
+                return ask(text, r, true);
+            }
+
+            private boolean ask(String text, JsResult r, boolean choice) {
+                if (isFinishing()) {
+                    r.cancel();
+                    return true;
+                }
+                AlertDialog.Builder b = new AlertDialog.Builder(MainActivity.this).setMessage(text)
+                        .setPositiveButton(android.R.string.ok, (d, w) -> r.confirm())
+                        .setOnCancelListener(d -> r.cancel());
+                if (choice) b.setNegativeButton(android.R.string.cancel, (d, w) -> r.cancel());
+                b.show();
+                return true;
+            }
+
             @Override
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
@@ -121,7 +167,49 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        web.loadUrl("file:///android_asset/index.html");
+        web.loadUrl("file:///android_asset/index.html" + (isAssist() ? "#assist" : ""));
+    }
+
+    /** True for the small pop-up version of the screen. */
+    protected boolean isAssist() {
+        return false;
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        js("window.onShow && onShow", "");
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        voice.stop(); // never listen or talk once the app is off screen
+        js("window.onHide && onHide", "");
+    }
+
+    /** Asks for a permission only at the moment it is needed. */
+    void withPermission(String permission, Done done) {
+        if (Build.VERSION.SDK_INT < 23
+                || checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) {
+            done.run(true);
+            return;
+        }
+        int code = nextPermission++;
+        permissionWaiters.put(code, done);
+        requestPermissions(new String[]{permission}, code);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] names, int[] results) {
+        Done done = permissionWaiters.remove(code);
+        if (done != null) {
+            done.run(results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED);
+        }
+    }
+
+    void voiceEvent(String type, String text) {
+        js("onVoice", quote(type) + "," + quote(text));
     }
 
     private boolean isDark() {
@@ -130,7 +218,7 @@ public class MainActivity extends Activity {
     }
 
     private void applyColors() {
-        int bg = isDark() ? 0xFF121716 : 0xFFFFFFFF;
+        int bg = isAssist() ? 0 : isDark() ? 0xFF121716 : 0xFFFFFFFF;
         root.setBackgroundColor(bg);
         web.setBackgroundColor(bg);
         if (Build.VERSION.SDK_INT >= 35) {
@@ -138,7 +226,7 @@ public class MainActivity extends Activity {
             if (c == null) c = getWindow().getInsetsController();
             int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
                     | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-            if (c != null) c.setSystemBarsAppearance(isDark() ? 0 : mask, mask);
+            if (c != null) c.setSystemBarsAppearance(isDark() || isAssist() ? 0 : mask, mask);
         }
     }
 
@@ -153,7 +241,9 @@ public class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
         web.evaluateJavascript("window.onBack ? onBack() : false", r -> {
-            if (!"true".equals(r)) moveTaskToBack(true);
+            if ("true".equals(r)) return;
+            if (isAssist()) finish();
+            else moveTaskToBack(true);
         });
     }
 
@@ -166,12 +256,70 @@ public class MainActivity extends Activity {
             fileCallback = null;
         } else if (req == SPEECH && result == RESULT_OK && data != null) {
             ArrayList<String> said = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
-            if (said != null && !said.isEmpty()) js("onSpeech", quote(said.get(0)));
+            if (said != null && !said.isEmpty()) voiceEvent("final", said.get(0));
+            else voiceEvent("none", "");
+        } else if (req == SPEECH) {
+            voiceEvent("none", "");
+        } else if (req == BACKUP && result == RESULT_OK && data != null) {
+            new Thread(() -> writeBackup(data.getData())).start();
+        } else if (req == RESTORE && result == RESULT_OK && data != null) {
+            new Thread(() -> readBackup(data.getData())).start();
+        }
+    }
+
+    private void writeBackup(Uri uri) {
+        String json = loadData();
+        try (OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
+            out.write(json.getBytes(StandardCharsets.UTF_8));
+            toast("Backup saved");
+        } catch (Exception e) {
+            toast("Could not save the backup");
+        }
+    }
+
+    private void readBackup(Uri uri) {
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            js("onImport", quote(readAll(in)));
+        } catch (Exception e) {
+            toast("Could not open that file");
+        }
+    }
+
+    /** Used when the phone has no built-in speech recognizer that apps can call directly. */
+    void listenWithSystemScreen(String lang) {
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(
+                RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        if (!lang.isEmpty()) i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
+        try {
+            startActivityForResult(i, SPEECH);
+        } catch (ActivityNotFoundException e) {
+            voiceEvent("error", "Voice typing isn't available on this phone. Install or update the Google app to use it.");
+        }
+    }
+
+    private void pickFile(Intent i, int code) {
+        try {
+            startActivityForResult(i, code);
+        } catch (ActivityNotFoundException e) {
+            toast("This phone has no file picker");
+        }
+    }
+
+    private String loadData() {
+        synchronized (fileLock) {
+            File f = new File(getFilesDir(), "data.json");
+            if (!f.exists()) return "";
+            try (InputStream in = new FileInputStream(f)) {
+                return readAll(in);
+            } catch (IOException e) {
+                return "";
+            }
         }
     }
 
     @Override
     protected void onDestroy() {
+        voice.destroy();
         for (HttpURLConnection c : active.values()) new Thread(c::disconnect).start();
         active.clear();
         root.removeView(web);
@@ -197,7 +345,7 @@ public class MainActivity extends Activity {
         return JSONObject.quote(s).replace("\u2028", "\\u2028").replace("\u2029", "\\u2029");
     }
 
-    private void js(String fn, String args) {
+    void js(String fn, String args) {
         runOnUiThread(() -> {
             if (web != null) web.evaluateJavascript(fn + "(" + args + ")", null);
         });
@@ -218,7 +366,7 @@ public class MainActivity extends Activity {
     private void runRequest(int id, String path, String body) {
         HttpURLConnection c = null;
         try {
-            c = (HttpURLConnection) new URL(API + path).openConnection();
+            c = (HttpURLConnection) new URL(BuildConfig.API_BASE + path).openConnection();
             c.setConnectTimeout(20000);
             c.setReadTimeout(90000);
             c.setRequestProperty("x-goog-api-key", prefs.getString("key", ""));
@@ -288,15 +436,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String load() {
-            synchronized (fileLock) {
-                File f = new File(getFilesDir(), "data.json");
-                if (!f.exists()) return "";
-                try (InputStream in = new FileInputStream(f)) {
-                    return readAll(in);
-                } catch (IOException e) {
-                    return "";
-                }
-            }
+            return loadData();
         }
 
         @JavascriptInterface
@@ -334,15 +474,80 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void listen() {
+        public void listen(String lang) {
+            runOnUiThread(() -> withPermission(Manifest.permission.RECORD_AUDIO, ok -> {
+                if (ok) voice.listen(lang);
+                else voiceEvent("error", "Allow the microphone to talk to Mitra AI. You can turn it on in your phone's app settings.");
+            }));
+        }
+
+        @JavascriptInterface
+        public void speak(String text, String lang) {
+            runOnUiThread(() -> voice.speak(text, lang));
+        }
+
+        @JavascriptInterface
+        public void stopVoice() {
+            runOnUiThread(() -> voice.stop());
+        }
+
+        @JavascriptInterface
+        public void action(int id, String name, String args) {
+            runOnUiThread(() -> actions.run(name, args,
+                    result -> js("onAction", id + "," + quote(result.toString()))));
+        }
+
+        @JavascriptInterface
+        public String reminders() {
+            return Reminders.all(MainActivity.this).toString();
+        }
+
+        @JavascriptInterface
+        public void cancelReminder(int id) {
+            Reminders.cancel(MainActivity.this, id);
+        }
+
+        @JavascriptInterface
+        public void assistantSettings() {
             runOnUiThread(() -> {
                 try {
-                    startActivityForResult(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-                            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-                                    RecognizerIntent.LANGUAGE_MODEL_FREE_FORM), SPEECH);
+                    startActivity(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS));
                 } catch (ActivityNotFoundException e) {
-                    toast("Voice typing isn't available on this phone");
+                    startActivity(new Intent(Settings.ACTION_SETTINGS));
                 }
+            });
+        }
+
+        @JavascriptInterface
+        public void notificationSettings() {
+            runOnUiThread(() -> actions.openNotificationAccess());
+        }
+
+        @JavascriptInterface
+        public void backup() {
+            String day = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+            runOnUiThread(() -> pickFile(new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE).setType("application/json")
+                    .putExtra(Intent.EXTRA_TITLE, "mitra-chats-" + day + ".json"), BACKUP));
+        }
+
+        @JavascriptInterface
+        public void restore() {
+            // Some phones don't label .json files correctly, so allow any file here.
+            runOnUiThread(() -> pickFile(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), RESTORE));
+        }
+
+        @JavascriptInterface
+        public void close() {
+            runOnUiThread(() -> finish());
+        }
+
+        @JavascriptInterface
+        public void openMain() {
+            runOnUiThread(() -> {
+                startActivity(new Intent(MainActivity.this, MainActivity.class));
+                finish();
             });
         }
     }
