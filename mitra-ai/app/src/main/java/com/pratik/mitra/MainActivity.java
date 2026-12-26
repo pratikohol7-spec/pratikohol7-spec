@@ -12,10 +12,12 @@ import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.speech.RecognizerIntent;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -47,6 +49,8 @@ public class MainActivity extends Activity {
     private static final String API = "https://generativelanguage.googleapis.com/v1beta/";
     private static final int PICK_IMAGE = 1;
     private static final int SPEECH = 2;
+
+    private static long lastPageCrash;
 
     private WebView web;
     private FrameLayout root;
@@ -85,6 +89,18 @@ public class MainActivity extends Activity {
             @SuppressWarnings("deprecation")
             public boolean shouldOverrideUrlLoading(WebView v, String url) {
                 openExternal(url); // the app page itself never navigates away
+                return true;
+            }
+
+            // Android may kill the page's process when memory is low. Reopen the screen
+            // instead of letting the whole app close; chats are already saved.
+            @Override
+            public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail detail) {
+                long now = SystemClock.elapsedRealtime();
+                boolean repeated = lastPageCrash != 0 && now - lastPageCrash < 30000;
+                lastPageCrash = now;
+                if (repeated) finish(); // it keeps failing, so don't restart forever
+                else recreate();
                 return true;
             }
         });
